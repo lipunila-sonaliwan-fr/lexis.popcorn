@@ -404,7 +404,7 @@ procedure CMD_OPTIONS_OK(v)
 retourner
 
 procedure CMD_APROPOS(ev)
-  FENETRE_MARKDOWN("À propos de Popcorn", "# ◆ Popcorn" + car(10) + car(10) +
+  FENETRE_MARKDOWN("À propos de Popcorn", "# ◆ Popcorn v1.0.1" + car(10) + car(10) +
     "Suite bureautique intégrée de l'univers **Lexis+** dans l'esprit de *Works* :\\" + car(10) +
     "- Traitement de texte\\" + car(10) +
     "- Tableur,\\" + car(10) +
@@ -412,7 +412,7 @@ procedure CMD_APROPOS(ev)
     "- Calendrier." + car(10) + car(10) + ;
     "Formats natifs **OpenDocument** (ISO/IEC 26300) :\\" + car(10) +
     "- `.odt`, `.ods` et `.ics` (calendrier)\\" + car(10) +
-    "- Polices : celles du dossier ttf (" + joindre(POLICES(), ", ") + ")" + car(10) + car(10) +
+    "- Polices : celles du dossier ttf (" + taille(POLICES()) + ")" + car(10) + car(10) +
     "Écrit entièrement en **Lexis+**" + car(10) + car(10) +
     "- Tous droits réservés 2026 - Jean-Marc QUÉRÉ\\" + car(10) +
     "- ⛶ https://sonaliwan.fr  ✉ metalab (at) sonaliwan.fr\\" + car(10) +
