@@ -472,7 +472,8 @@ retourner fichier.joindre(DOSSIER_ETABLI(), "reglages.json")
 
 fonction LIRE_REGLAGES()
   locale r = {sombre = vrai, recents = {}, historique = {}, projets = {}, feries = vrai, rappels = vrai, ;
-              unite = "cm", auteur = "", dossier = "", zoom_texte = 100, police_defaut = "Poppins Light", taille_defaut = 12}
+              unite = "cm", auteur = "", dossier = "", zoom_texte = 100, police_defaut = "Poppins Light", taille_defaut = 12, ;
+              ortho_auto = vrai, dico_perso = {}, remede = ""}
   locale p = FICHIER_REGLAGES()
   si fichier.existe(p)
     essayer

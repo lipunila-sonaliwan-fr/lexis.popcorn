@@ -255,6 +255,14 @@ procedure TX_UI_ETAT()
   STATUT_DROITE(sisinon(doc.chemin <> nul, doc.chemin, "non enregistré") + sisinon(doc.modifie, " · modifié", ""))
 retourner
 
+fonction TX_EST_MOT(m)
+  pour chaque c dans caracteres(m)
+    si minuscule(c) <> majuscule(c) ou (c >= "0" et c <= "9")
+      retourner vrai
+    finsi
+  suivant
+retourner faux
+
 fonction TX_NB_MOTS(doc)
   && nombre de mots ; compté une fois par version de paragraphe
   locale n = 0
@@ -262,8 +270,11 @@ fonction TX_NB_MOTS(doc)
     si b.genre = "p"
       si b.mots_v = nul ou b.mots_v <> b.v
         locale k = 0
-        pour chaque m dans decouper(P_TXT(b), " ")
-          si rogner(m) <> ""
+        && espaces insécables comprises ; seuls comptent les mots qui ont une lettre ou un chiffre
+        && (« : », « « » ou « — » isolés ne sont pas des mots)
+        locale t = remplacertexte(remplacertexte(P_TXT(b), car(160), " "), car(8239), " ")
+        pour chaque m dans decouper(t, " ")
+          si TX_EST_MOT(m)
             k += 1
           finsi
         suivant
@@ -938,7 +949,7 @@ procedure TX_TOUCHE(ev)
     TX_DEPLACER(TXS.sel.c, faux)
     TX_RAFRAICHIR(faux)
   cas t = K.f7
-    TX_CMD_STATISTIQUES(nul)
+    TX_CMD_ORTHOGRAPHE(nul)
   autrement
     si non ev.file
       TOUCHE_GLOBALE(ev)
@@ -1063,6 +1074,15 @@ procedure TX_SOURIS_DEPLACE(ev)
 retourner
 
 procedure TX_SOURIS_HAUT(ev)
+  && fin du glisser : la position du relâchement fait foi (le dernier mouvement peut être
+  && traité après le relâchement, ou pas du tout)
+  si TXS.glisse et ev.x <> nul
+    locale pos_ = TX_POS_DU_POINT(TX_POINT(ev))
+    si pos_ <> nul et non POS_EGALES(pos_, TXS.sel.c)
+      TXS.sel = {a = TXS.sel.a, c = pos_}
+      TX_AFFICHER()
+    finsi
+  finsi
   TXS.glisse = faux
   TXS.glisse_barre = faux
   fen.suivisouris = faux
@@ -1087,10 +1107,10 @@ procedure TX_DOUBLECLIC(ev)
   finsi
   locale txt = P_TXT(bl)
   locale a = c.o, b = c.o
-  tantque a > 0 et non contient(" .,;:!?()«»\"'" + car(9), souschaine(txt, a, 1))
+  tantque a > 0 et non contient(" .,;:!?()«»\"'" + car(9) + car(160) + car(8239), souschaine(txt, a, 1))
     a -= 1
   fintantque
-  tantque b < #txt et non contient(" .,;:!?()«»\"'" + car(9), souschaine(txt, b + 1, 1))
+  tantque b < #txt et non contient(" .,;:!?()«»\"'" + car(9) + car(160) + car(8239), souschaine(txt, b + 1, 1))
     b += 1
   fintantque
   TXS.sel = {a = POS(c.b, a), c = POS(c.b, b)}
@@ -1113,12 +1133,20 @@ procedure TX_MOLETTE(ev)
 retourner
 
 procedure TX_CLIC_DROIT(ev)
-  TXW.toile:menucontextuel("Couper", "Copier", "Coller", "-", "Police…", "Paragraphe…", "Puces et numérotation…", "Bordures et trame…", "-", "Insérer un lien…", "Insérer un tableau…", "Insérer une note de bas de page", "-", "Sélectionner tout")
+  && sur un mot souligné, les propositions d'orthographe viennent en tête (texte_ortho.prg)
+  locale menu = ORTHO_MENU(ev)
+  pour chaque x dans {"Couper", "Copier", "Coller", "-", "Police…", "Paragraphe…", "Puces et numérotation…", "Bordures et trame…", "-", "Insérer un lien…", "Insérer un tableau…", "Insérer une note de bas de page", "-", "Sélectionner tout"}
+    inserer(menu, x)
+  suivant
+  TXW.toile:menucontextuel(menu)
 retourner
 
 procedure TX_MENU_CONTEXTE(ev)
   locale c = ev.texte
   si c = nul ou c = ""
+    retourner
+  finsi
+  si ORTHO_MENU_CHOIX(c)
     retourner
   finsi
   EXECUTER_LIBELLE("texte", c)

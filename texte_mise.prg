@@ -656,8 +656,9 @@ fonction TX_SVG_SURCOUCHE(doc, k)
   && quand on se déplace ou qu'on tape, le contenu des pages venant du cache
   locale page = doc.pages[k]
   locale l = {}
+  ORTHO_SVG(doc, page, l)          && fautes d'orthographe (texte_ortho.prg)
   si TXS.sel = nul
-    retourner ""
+    retourner joindre(l, "")
   finsi
   si non SEL_VIDE(TXS.sel)
     locale bornes = SEL_BORNES(TXS.sel)
@@ -1014,10 +1015,13 @@ retourner meilleur
 
 fonction TX_TROUVER_LIGNE(doc, pos)
   && {page, item} de la ligne qui contient la position (bloc, décalage)
+  && Un paragraphe peut continuer sur la page suivante : la dernière ligne vue ne sert de
+  && repli qu'une fois le paragraphe entièrement parcouru (sinon le curseur placé dans la
+  && suite du paragraphe était dessiné au bas de la page précédente).
+  locale trouve_ = nul
+  locale fini = faux
   pour k = 1 a #doc.pages
-    locale page = doc.pages[k]
-    locale trouve_ = nul
-    pour chaque it dans page.items
+    pour chaque it dans doc.pages[k].items
       si it.b = pos.b
         si it.genre = "ligne"
           locale ln = it.l
@@ -1028,12 +1032,18 @@ fonction TX_TROUVER_LIGNE(doc, pos)
         sinon
           retourner {page = k, it = it}
         finsi
+      sinonsi trouve_ <> nul et it.genre = "ligne" et it.b > pos.b
+        fini = vrai          && le paragraphe est fini : inutile de lire la suite
+        sortir
       finsi
     suivant
-    si trouve_ <> nul et pos.o >= trouve_.it.l.o1
-      retourner trouve_
+    si fini
+      sortir
     finsi
   suivant
+  si trouve_ <> nul et pos.o >= trouve_.it.l.o1
+    retourner trouve_
+  finsi
 retourner nul
 
 fonction TX_POSITION_ECRAN(doc, pos, k)

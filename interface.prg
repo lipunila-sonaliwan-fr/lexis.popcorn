@@ -320,15 +320,15 @@ procedure QUICKPICK(titre, items, proc)
     finessayer
   finsi
   locale f = ui.fenetre{titre = titre, largeur = 680, hauteur = 460, disposition = "bordure", parent = fen, sombre = REG.sombre, densite = "compacte"}
+  && un seul gestionnaire de touches, sur la fenêtre : les touches de la saisie et de la
+  && liste lui parviennent par propagation (un gestionnaire sur chacun les traiterait 2 ou 3 fois)
   f.surtouchebas = @QP_TOUCHE
   locale s = f:ajouter(ui.saisie{indication = "Tapez pour filtrer — Entrée pour valider, Échap pour fermer"})
   s.ancrage = "haut"
   s.surchangement = @QP_FILTRER
-  s.surtouchebas = @QP_TOUCHE
   locale l = f:ajouter(ui.liste())
   l.ancrage = "centre"
   l.surdoubleclic = @QP_VALIDER
-  l.surtouchebas = @QP_TOUCHE
   APP.qp = {fen = f, saisie = s, liste = l, items = items, proc = proc, visibles = {}}
   QP_FILTRER(nul)
   s:focus()
@@ -361,7 +361,12 @@ procedure QP_FILTRER(ev)
 retourner
 
 procedure QP_TOUCHE(ev)
+  si APP.qp = nul
+    retourner
+  finsi
   locale K = TOUCHES()
+  && dans la liste, les flèches déplacent déjà la sélection (comportement de la liste)
+  locale depuis_liste = (ev.id = APP.qp.liste)
   faire cas
   cas ev.touche = K.echap
     APP.qp.fen:fermer()
@@ -369,12 +374,12 @@ procedure QP_TOUCHE(ev)
     RENDRE_FOCUS()
   cas ev.touche = K.entree ou ev.touche = K.pave_entree
     QP_VALIDER(nul)
-  cas ev.touche = K.bas
+  cas ev.touche = K.bas et non depuis_liste
     locale i = APP.qp.liste:selection() ou 0
     si i < #APP.qp.visibles
       APP.qp.liste:selectionner(i + 1)
     finsi
-  cas ev.touche = K.haut
+  cas ev.touche = K.haut et non depuis_liste
     locale i = APP.qp.liste:selection() ou 2
     si i > 1
       APP.qp.liste:selectionner(i - 1)

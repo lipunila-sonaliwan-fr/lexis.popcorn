@@ -159,7 +159,7 @@ fonction TB_FORMATER(v, fm)
   cas n = "nombre"
     retourner FMT_NOMBRE(v, dec ou 2, fm.milliers <> faux)
   cas n = "monetaire"
-    retourner FMT_NOMBRE(v, sisinon(dec = nul, 2, dec), vrai) + " " + (fm.symbole ou "€")
+    retourner FMT_NOMBRE(v, sisinon(dec = nul, 2, dec), vrai) + car(160) + (fm.symbole ou "€")    && 1 234,50 € insécable
   cas n = "pourcent"
     retourner FMT_NOMBRE(v * 100, dec ou 0, faux) + " %"
   cas n = "scientifique"

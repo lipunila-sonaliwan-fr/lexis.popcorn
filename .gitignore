@@ -2,3 +2,7 @@
 .wdlexis/application.ini
 .wdlexis/atelier.json
 /distribution
+remede1.4.index.duckdb
+remede1.4.db-wal
+remede1.4.db-shm
+remede1.4.db

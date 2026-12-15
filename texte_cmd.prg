@@ -1231,8 +1231,10 @@ procedure TX_CMD_DATE_HEURE_OK(v)
 retourner
 
 procedure TX_CMD_CARACTERES(ev)
-  locale l = {{"«  »", "guillemets français (avec espaces insécables)"}, {"—", "tiret cadratin"}, {"–", "tiret demi-cadratin"}, {"…", "points de suspension"}, ;
-    {" ", "espace insécable"}, {" ", "espace fine insécable"}, {"’", "apostrophe typographique"}, {"€", "euro"}, {"£", "livre"}, {"$", "dollar"}, {"¥", "yen"}, ;
+  && espaces insécables écrites car(160) (insécable) et car(8239) (fine insécable) : un éditeur
+  && peut changer le caractère lui-même en espace ordinaire sans que cela se voie
+  locale l = {{"«" + car(160) + car(160) + "»", "guillemets français (avec espaces insécables)"}, {"—", "tiret cadratin"}, {"–", "tiret demi-cadratin"}, {"…", "points de suspension"}, ;
+    {car(160), "espace insécable"}, {car(8239), "espace fine insécable"}, {"’", "apostrophe typographique"}, {"€", "euro"}, {"£", "livre"}, {"$", "dollar"}, {"¥", "yen"}, ;
     {"©", "copyright"}, {"®", "marque déposée"}, {"™", "marque"}, {"§", "paragraphe"}, {"¶", "pied-de-mouche"}, {"†", "croix"}, {"‰", "pour mille"}, ;
     {"°", "degré"}, {"±", "plus ou moins"}, {"×", "multiplié"}, {"÷", "divisé"}, {"≈", "environ"}, {"≠", "différent"}, {"≤", "inférieur ou égal"}, {"≥", "supérieur ou égal"}, ;
     {"∞", "infini"}, {"√", "racine"}, {"π", "pi"}, {"µ", "micro"}, {"½", "un demi"}, {"¼", "un quart"}, {"¾", "trois quarts"}, {"²", "exposant 2"}, {"³", "exposant 3"}, ;
@@ -1249,10 +1251,10 @@ retourner
 
 procedure TX_CMD_CARACTERES_OK(c)
   TX_MEMO("insertion")
-  si c = "«  »"
-    TX_INSERER_TEXTE("« ")
+  si c = "«" + car(160) + car(160) + "»"
+    TX_INSERER_TEXTE("«" + car(160))
     locale p = TXS.sel.c
-    TX_INSERER_TEXTE(" »")
+    TX_INSERER_TEXTE(car(160) + "»")
     TXS.sel = {a = p, c = p}
   sinon
     TX_INSERER_TEXTE(c)
@@ -1542,7 +1544,7 @@ retourner
 && ------------------------------------------------------------------ typographie
 
 procedure TX_CMD_TYPOGRAPHIE(ev)
-  && vérification typographique française (Popcorn ne contient pas de dictionnaire orthographique)
+  && vérification typographique française (l'orthographe : Outils > Orthographe…, texte_ortho.prg)
   locale doc = TXS.doc
   locale pbs = {}
   locale nb = {esp = 0, insec = 0, double = 0, guill = 0}
@@ -1571,7 +1573,7 @@ procedure TX_CMD_TYPOGRAPHIE(ev)
     "| Espace insécable manquante avant ; : ! ? » ou après « | " + nb.insec + " |" + car(10) + ;
     "| Mots répétés | " + nb.double + " |" + car(10) + ;
     "| Guillemets droits \" | " + nb.guill + " |" + car(10) + car(10) + joindre(pbs, car(10)) + car(10) + car(10) + ;
-    "> [!NOTE]" + car(10) + "> Commande *Outils > Corriger la typographie* : espaces doubles, espaces insécables et guillemets français sont corrigés automatiquement. L'orthographe n'est pas vérifiée : Popcorn ne contient pas de dictionnaire." + car(10)
+    "> [!NOTE]" + car(10) + "> Commande *Outils > Corriger la typographie* : espaces doubles, espaces insécables et guillemets français sont corrigés automatiquement. L'orthographe se vérifie avec *Outils > Orthographe…* (F7)." + car(10)
   FENETRE_MARKDOWN("Typographie — " + doc.titre, md, 620, 460)
 retourner
 
@@ -1998,18 +2000,19 @@ fonction TYPO_INSECABLES(t)
         ok = faux
       finsi
       si ok
-        tantque #r > 0 et (r[#r] = " " ou r[#r] = " " ou r[#r] = " ")
+        tantque #r > 0 et (r[#r] = " " ou r[#r] = car(160) ou r[#r] = car(8239))
           retirer(r)
         fintantque
         si #r > 0
-          inserer(r, sisinon(c = ":" ou c = "»", " ", " "))
+          && insécable avant : et », fine insécable avant ; ! ?
+          inserer(r, sisinon(c = ":" ou c = "»", car(160), car(8239)))
         finsi
       finsi
       inserer(r, c)
     sinonsi c = "«"
       inserer(r, c)
-      inserer(r, " ")
-      tantque i < n et (cs[i + 1] = " " ou cs[i + 1] = " ")
+      inserer(r, car(160))
+      tantque i < n et (cs[i + 1] = " " ou cs[i + 1] = car(160) ou cs[i + 1] = car(8239))
         i += 1
         cs[i] = ""
       fintantque
@@ -2140,7 +2143,12 @@ procedure TX_COMMANDES()
   COMMANDE("tx.exposant", "Format", "Exposant", T, "", @TX_CMD_EXPOSANT)
   COMMANDE("tx.indice", "Format", "Indice", T, "", @TX_CMD_INDICE)
   COMMANDE("tx.effacer", "Format", "Effacer la mise en forme", T, "", @TX_CMD_EFFACER_FORMAT)
-  COMMANDE("tx.typo", "Outils", "Vérifier la typographie", T, "F7", @TX_CMD_TYPOGRAPHIE)
+  COMMANDE("tx.ortho", "Outils", "Orthographe…", T, "F7", @TX_CMD_ORTHOGRAPHE)
+  COMMANDE("tx.orthoauto", "Outils", "Souligner les fautes d'orthographe (oui / non)", T, "", @TX_CMD_ORTHO_AUTO)
+  COMMANDE("tx.dicoperso", "Outils", "Dictionnaire personnel…", T, "", @TX_CMD_DICO_PERSO)
+  COMMANDE("tx.remede", "Outils", "Choisir le dictionnaire Remède…", T, "", @TX_CMD_CHOISIR_REMEDE)
+  COMMANDE("-", "Outils", "-", T, "", nul)
+  COMMANDE("tx.typo", "Outils", "Vérifier la typographie", T, "", @TX_CMD_TYPOGRAPHIE)
   COMMANDE("tx.corrtypo", "Outils", "Corriger la typographie", T, "", @TX_CMD_CORRIGER_TYPO)
   COMMANDE("tx.stats", "Outils", "Statistiques", T, "", @TX_CMD_STATISTIQUES)
   COMMANDE("-", "Outils", "-", T, "", nul)

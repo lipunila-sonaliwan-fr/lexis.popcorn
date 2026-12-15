@@ -9,7 +9,8 @@
 &&   commun.prg         dates, nombres à la française, réglages, historique
 &&   interface.prg      boutons, formulaires, commandes, menus, palette (Cmd+K)
 &&   odf.prg            XML, paquets OpenDocument (zip, manifeste, méta-données)
-&&   texte_*.prg        traitement de texte (modèle, mise en page, édition, commandes, ODT)
+&&   texte_*.prg        traitement de texte (modèle, mise en page, édition, commandes, ODT,
+&&                      orthographe avec lib/remede.lxb et le dictionnaire Remède)
 &&   tableur*.prg       tableur (feuilles, formules, graphiques, ODS)
 &&   base*.prg          base de données (liste, formulaire, filtres, états, ODS)
 &&   calendrier.prg     calendrier (jour, semaine, mois, rappels, iCalendar)
@@ -27,6 +28,7 @@ BDW = {}
 BDS = {}
 CLW = {}
 CLD = {}
+ORTHO = {etat = "ferme", fautes = {}, ignores = {}}
 
 fen = ui.fenetre{titre = "Popcorn", largeur = 1400, hauteur = 900, disposition = "bordure", sombre = REG.sombre, densite = "compacte", etat = REG.etat_fenetre ou "normale"}
 fen.marge = 0
@@ -381,7 +383,7 @@ retourner
 
 procedure CMD_OPTIONS(ev)
   FORMULAIRE("Options de Popcorn", { ;
-    {cle = "auteur", libelle = "Nom de l'auteur (propriétés des documents)", genre = "texte", valeur = REG.auteur ou ""}, ;
+    {cle = "auteur", libelle = "Nom de l'auteur", genre = "texte", valeur = REG.auteur ou ""}, ;
     {cle = "dossier", libelle = "Dossier des documents", genre = "texte", valeur = DOSSIER_DOCUMENTS()}, ;
     {cle = "feries", libelle = "Calendrier", genre = "case", texte = "afficher les jours fériés français", valeur = REG.feries <> faux}, ;
     {cle = "rappels", libelle = "Rappels", genre = "case", texte = "afficher les rappels des rendez-vous", valeur = REG.rappels <> faux}, ;
@@ -404,7 +406,7 @@ procedure CMD_OPTIONS_OK(v)
 retourner
 
 procedure CMD_APROPOS(ev)
-  FENETRE_MARKDOWN("À propos de Popcorn", "# ◆ Popcorn v1.0.1" + car(10) + car(10) +
+  FENETRE_MARKDOWN("À propos de Popcorn", "# ◆ Popcorn v1.0.2" + car(10) + car(10) +
     "Suite bureautique intégrée de l'univers **Lexis+** dans l'esprit de *Works* :\\" + car(10) +
     "- Traitement de texte\\" + car(10) +
     "- Tableur,\\" + car(10) +
