@@ -1022,7 +1022,9 @@ fonction TX_TROUVER_LIGNE(doc, pos)
   locale fini = faux
   pour k = 1 a #doc.pages
     pour chaque it dans doc.pages[k].items
-      si it.b = pos.b
+      && le cadre d'un paragraphe (bordure, trame : style Code…) porte aussi son numéro de bloc
+      && et vient en tête de la page : ce n'est pas une ligne où placer le curseur
+      si it.b = pos.b et it.genre <> "cadre"
         si it.genre = "ligne"
           locale ln = it.l
           si pos.o >= ln.o0 et (pos.o < ln.o1 ou (pos.o = ln.o1 et (it.li = #TX_LIGNES(doc, doc.blocs[it.b], doc.geo.lc) ou ln.force)))
